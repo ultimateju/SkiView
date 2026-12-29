@@ -2,9 +2,15 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SkiView</title>
 <meta name="theme-color" content="#f1edfb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SkiView">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("skiview-theme")||"light"}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&display=swap" rel="stylesheet">
@@ -19,7 +25,7 @@
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
-header{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:10px 16px;background:var(--head);color:var(--head-ink);border-bottom:3px solid var(--hi)}
+header{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--head);color:var(--head-ink);border-bottom:3px solid var(--hi)}
 header button{background:var(--panel);color:var(--head-ink);border-color:var(--head-line)}
 :root[data-theme=dark] header button{background:transparent}
 header button:hover{border-color:var(--mid)}
@@ -78,19 +84,37 @@ textarea{width:100%;height:50vh;font:13px/1.45 ui-monospace,Menlo,Consolas,monos
  aside.collapsed .filters,aside.collapsed label,aside.collapsed #list{display:none!important}
  aside.collapsed #list-toggle{flex:1;writing-mode:vertical-rl;text-align:center;padding:16px 0;border-bottom:0}
 }
+.lr{list-style:none;margin:0;padding:0}
+.lr li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.lr small{color:var(--mute)}
+.lr b.st-open{color:#2e9e5b}.lr b.st-closed{color:#d6453d}.lr b.st-preparation{color:#c98200}
+*{-webkit-tap-highlight-color:transparent}
+body{overscroll-behavior-y:none}
+#tabbar{display:none}
 @media (max-width:760px){
- header{padding:8px 12px}
+ :root{--tbh:calc(60px + env(safe-area-inset-bottom))}
+ header{padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top))}
  header h1{font-size:22px}
- #menu-btn{display:inline-block;margin-left:auto}
- .hnav{display:none;width:100%;flex:none;justify-content:flex-start}
+ .dsk{display:none!important}
+ .hnav{display:none;position:fixed;left:0;right:0;bottom:var(--tbh);z-index:40;background:var(--panel);color:var(--ink);border-top:3px solid var(--hi);border-radius:18px 18px 0 0;padding:16px 14px 18px;max-height:70vh;overflow:auto;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;gap:10px;box-shadow:0 -10px 30px rgba(0,0,0,.25)}
  header.open .hnav{display:flex}
- main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
- aside{border-right:0;border-bottom:1px solid var(--line);max-height:46vh}
- #list-toggle{display:block;width:100%;text-align:left;border:0;border-radius:0;background:var(--panel);padding:10px 14px;font-weight:600}
- aside.collapsed .filters,aside.collapsed label,aside.collapsed #list{display:none!important}
- section{padding:10px}
+ .hnav button{flex:1 1 44%;padding:13px 10px;font-size:15px;border-radius:10px;background:var(--bg);color:var(--ink);border-color:var(--line)}
+ .hnav span{flex:1 1 100%}
+ main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ section{padding:12px;padding-bottom:calc(var(--tbh) + 14px)}
  .top h2{font-size:22px}
  .grid{grid-template-columns:1fr}
+ aside{position:fixed;left:0;right:0;top:0;bottom:var(--tbh);z-index:45;max-height:none;border:0;transform:translateY(100%);visibility:hidden;transition:transform .22s ease,visibility .22s}
+ aside.sheet{transform:none;visibility:visible}
+ aside .filters{padding-top:calc(10px + env(safe-area-inset-top))}
+ #list-toggle{order:-1;display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--panel);padding:14px;padding-top:calc(14px + env(safe-area-inset-top));font-weight:700}
+ #list li button{padding:15px 14px}
+ #tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;height:var(--tbh);padding-bottom:env(safe-area-inset-bottom);background:var(--panel);border-top:1px solid var(--line)}
+ #tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:0;background:none;color:var(--mute);font-size:11px;padding:6px 0}
+ #tabbar button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ #tabbar button[aria-current=true]{color:var(--accent);font-weight:700;box-shadow:inset 0 3px 0 var(--hi)}
+ #scrim{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.4)}
+ dialog{max-height:88vh;overflow:auto}
 }
 table{width:100%;border-collapse:collapse}th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}tr.me{background:var(--sel)}
 .cm{height:68vh;min-height:360px;border:1px solid var(--line);border-radius:8px;z-index:0}
@@ -110,11 +134,11 @@ dialog input{padding:6px 8px;border:1px solid var(--line);border-radius:6px;back
   <div class="hnav" id="hnav">
   <span id="sync-st" style="font-size:12px;color:var(--head-mute)">Sync: aus</span>
   <span id="me-st" style="font-size:13px;font-weight:600;color:var(--accent)"></span>
-  <button id="rank-btn">Rangliste</button>
+  <button id="rank-btn" class="dsk">Rangliste</button>
   <button id="codes-btn" hidden>Einladungscodes</button>
   <button id="sync-btn">Konto</button>
-  <button id="gmap-btn">Karte</button>
-  <button id="fav-ov">Favoriten-Übersicht</button>
+  <button id="gmap-btn" class="dsk">Karte</button>
+  <button id="fav-ov" class="dsk">Favoriten-Übersicht</button>
   <button id="add-area">Skigebiet hinzufügen</button>
   <button id="edit">Backup (JSON)</button>
   <button id="fb-btn">Feedback</button>
@@ -133,6 +157,14 @@ dialog input{padding:6px 8px;border:1px solid var(--line);border-radius:6px;back
   </aside>
   <section id="view"></section>
 </main>
+<div id="scrim" hidden></div>
+<nav id="tabbar" aria-label="Hauptmenü">
+  <button data-k="fav" aria-label="Favoriten"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Favoriten</button>
+  <button data-k="list" aria-label="Skigebiete"><svg viewBox="0 0 24 24"><path d="M3 20l6-10 4 6 3-4 5 8z"/></svg>Gebiete</button>
+  <button data-k="map" aria-label="Karte"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Karte</button>
+  <button data-k="rank" aria-label="Rangliste"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></svg>Rangliste</button>
+  <button data-k="more" aria-label="Mehr"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Mehr</button>
+</nav>
 
 <dialog id="sdlg">
   <h3 style="margin-top:0">Konto</h3>
@@ -343,6 +375,7 @@ function renderView(){
   <div class="tabs" role="tablist">${[["cams","Webcams"],["cmap","Karte"],["map","Pistenplan"],["wx","Wetter"]].map(([k,t])=>`<button role="tab" data-t="${k}" aria-selected="${tab===k}">${t}</button>`).join("")}</div>
   <div id="body"></div>`;
   ({cams:showCams,cmap:showCamMap,map:showMap,wx:showWx})[tab]();
+  updTab();
 }
 function provLinks(a){const n=encodeURIComponent(a.name),g=x=>`https://www.google.com/search?q=${n}+${x}`;return [["foto-webcam.eu",g("webcam+site:foto-webcam.eu")],["Panomax",g("webcam+site:panomax.com")],["Bergfex",g("webcam+site:bergfex.at")],["Offizielle Seite",g("Skigebiet+Webcam")]];}
 const camMeta=w=>[w.standort,w.elev!=null&&w.elev!==""?`${w.elev} m`:""].filter(Boolean).join(" · ");
@@ -423,8 +456,9 @@ function showGlobalMap(){
 }
 function showMap(){
   const url=cur.pistenplan||`https://www.openskimap.org/#13/${cur.lat}/${cur.lon}`;
-  $("#body").innerHTML=`<div class="map"><iframe loading="lazy" src="${esc(url)}" title="Pistenplan ${esc(cur.name)}"></iframe></div>
+  $("#body").innerHTML=`<div id="lrbox" style="margin-bottom:16px"></div><div class="map"><iframe loading="lazy" src="${esc(url)}" title="Pistenplan ${esc(cur.name)}"></iframe></div>
   <p><a class="link" href="${esc(url)}" target="_blank" rel="noopener">Pistenplan im neuen Tab öffnen</a>${cur.pistenplan?"":` <span style="color:var(--mute)">· Standard: OpenSkiMap. Eigene Pistenplan-URL über „Gebiet bearbeiten“ eintragen.</span>`}</p>`;
+  showLift($("#lrbox"),cur);
 }
 const WMO={0:"Klar",1:"Überwiegend klar",2:"Wolkig",3:"Bedeckt",45:"Nebel",48:"Reifnebel",51:"Leichter Niesel",53:"Niesel",55:"Starker Niesel",61:"Leichter Regen",63:"Regen",65:"Starker Regen",71:"Leichter Schneefall",73:"Schneefall",75:"Starker Schneefall",77:"Schneegriesel",80:"Schauer",81:"Schauer",82:"Starke Schauer",85:"Schneeschauer",86:"Starke Schneeschauer",95:"Gewitter",96:"Gewitter mit Hagel",99:"Gewitter mit Hagel"};
 async function showWx(){
@@ -491,7 +525,16 @@ function showOverview(){
   special=null;cur=null;renderList();
   const f=areas.filter(a=>favs.includes(a.id)),v=$("#view");
   if(!f.length){v.innerHTML=`<div class="empty">Noch keine Favoriten. Ein Skigebiet öffnen und „Merken“ wählen.</div>`;return}
-  v.innerHTML=`<div class="top"><h2>Favoriten</h2><span>Aktuelles Wetter, Klick auf den Namen öffnet Webcams</span></div><div class="days" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">${f.map((a,i)=>`<div class="day"><b><a class="link" href="#" data-open="${esc(a.id)}">${esc(a.name)}</a></b><p id="ov${i}">Wetter lädt …</p></div>`).join("")}</div>`;
+  v.innerHTML=`<div class="top"><h2>Favoriten</h2><span>Aktuelles Wetter, Klick auf den Namen öffnet Webcams</span></div><div class="days" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">${f.map((a,i)=>`<div class="day"><b><a class="link" href="#" data-open="${esc(a.id)}">${esc(a.name)}</a></b><p id="ov${i}">Wetter lädt …</p><p id="lv${i}"></p></div>`).join("")}</div>`;
+  lrIndex().then(idx=>{
+    if(cur||special)return;
+    f.forEach((a,i)=>{
+      const m=lrAuto(a,idx),el=document.getElementById("lv"+i);
+      if(!m||!el||!m.r.l)return;
+      const sl=m.r.s;
+      el.textContent=`Lifte ${m.r.l[0]}/${m.r.l[1]}${sl?` · Pisten ${sl[0]}/${sl[1]}`:""} offen`;
+    });
+  }).catch(()=>{});
   f.forEach(async(a,i)=>{
     const el=()=>cur?null:document.getElementById("ov"+i);
     try{
@@ -878,18 +921,154 @@ $("#v_save").onclick=()=>{
   w.u=Date.now();persist();vdlg.close();showCams();
 };
 
+/* Pistenstatus: Daten von LiftRadar (liftradar.eu, CC BY 4.0) */
+const LR="https://liftradar.eu/";
+const lrCache=new Map();let lrIdx=null,lrOnly=false;
+async function lrGet(path){
+  const c=lrCache.get(path);if(c&&Date.now()-c.t<3600e3)return c.d;
+  const r=await fetch(LR+path);
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const t=await r.text();if(t.trim()[0]!=="{")throw new Error("Keine JSON-Antwort");
+  const d=JSON.parse(t);lrCache.set(path,{t:Date.now(),d});return d;
+}
+async function lrIndex(){
+  if(lrIdx)return lrIdx;
+  try{const s=JSON.parse(localStorage.getItem("skiview-lri"));if(s&&Date.now()-s.t<3600e3){lrIdx=s.d;return lrIdx}}catch(e){}
+  const d=await lrGet("json/index.json");
+  lrIdx=(d.resorts||[]).map(r=>({id:r.id,c:r.country,n:r.name,al:r.aliases||[],reg:r.region||"",lat:r.location?r.location.lat:null,lon:r.location?r.location.lon:null,st:r.status,l:r.lifts?[r.lifts.open,r.lifts.total]:null,s:r.slopes?[r.slopes.open,r.slopes.total]:null}));
+  try{localStorage.setItem("skiview-lri",JSON.stringify({t:Date.now(),d:lrIdx}))}catch(e){}
+  return lrIdx;
+}
+const lrNorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+function lrScore(a,r){
+  const stop=["ski","skigebiet","skiliftkarussell","der","die","das","und","bei","arena","am","im"];
+  const toks=lrNorm(a.name).split(" ").filter(t=>t.length>2&&!stop.includes(t));
+  const hay=lrNorm([r.n,...(r.al||[])].join(" "));
+  return toks.length?toks.filter(t=>hay.includes(t)).length/toks.length:0;
+}
+function lrDist(a,r){
+  if(r.lat==null)return 1e9;
+  const R=6371,q=x=>x*Math.PI/180,dl=q(r.lat-a.lat),dn=q(r.lon-a.lon);
+  const h=Math.sin(dl/2)**2+Math.cos(q(a.lat))*Math.cos(q(r.lat))*Math.sin(dn/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function lrCands(a,idx){return idx.map(r=>({r,d:lrDist(a,r),sc:lrScore(a,r)})).filter(x=>x.d<40||x.sc>=1).sort((x,y)=>(y.sc>0)-(x.sc>0)||x.d-y.d).slice(0,6)}
+function lrAuto(a,idx){
+  if(a.lr){const [c,i]=String(a.lr).split("/");const r=idx.find(x=>x.c===c&&x.id===i);if(r)return {r,manual:true}}
+  const cs=lrCands(a,idx),b=cs.find(x=>x.sc>=.5&&x.d<25)||cs.find(x=>x.d<4);
+  return b?{r:b.r,manual:false}:null;
+}
+const T_LIFT={gondola:"Gondelbahn",cable_car:"Seilbahn",chairlift:"Sesselbahn",drag_lift:"Schlepplift",carpet:"Zauberteppich",funicular:"Standseilbahn",metro:"Metro",railway:"Bahn",other:"Sonstige"};
+const T_DIFF={easy:"leicht",intermediate:"mittel",difficult:"schwer",ski_route:"Skiroute",other:"Sonstige"};
+const C_DIFF={easy:"#1b7fd1",intermediate:"#d8332b",difficult:"#222",ski_route:"#e69500",other:"#7d80da"};
+const T_ST={open:"offen",closed:"geschlossen",preparation:"in Vorbereitung",unknown:"unbekannt"};
+const T_RES={open:"Geöffnet",closed:"Geschlossen",no_report:"Kein Bericht"};
+const C_RES={open:"#2e9e5b",closed:"#d6453d",no_report:"#65655e"};
+const lrTime=s=>{try{return s?new Date(s).toLocaleString("de-DE",{weekday:"short",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}):""}catch(e){return ""}};
+const lrSafe=u=>/^https?:\/\//i.test(String(u||""))?u:"#";
+const lrHost=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return u}};
+async function showLift(host,a){
+  host.innerHTML=`<div class="empty">Pistenstatus wird geladen …</div>`;
+  const isCur=()=>cur===a&&tab==="map"&&document.body.contains(host);
+  let idx;
+  try{idx=await lrIndex()}catch(e){if(isCur())host.innerHTML=`<div class="err">Der Pistenstatus (LiftRadar) ist gerade nicht erreichbar. Internetverbindung prüfen und den Tab erneut öffnen.</div>`;return}
+  if(!isCur())return;
+  const m=lrAuto(a,idx);
+  const picker=()=>ro()?"":`<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--mute)">Zuordnung ${m?"ändern":"wählen"}</summary><div style="margin-top:8px"><input id="lr_q" class="fin" placeholder="Skigebiet bei LiftRadar suchen" value="${esc(a.name.replace(/\(.*?\)/g,"").trim())}"><div id="lr_res" style="margin-top:6px"></div>${a.lr?`<button data-lrx style="margin-top:6px">Zuordnung entfernen</button>`:""}</div></details>`;
+  const wire=()=>{
+    host.onclick=e=>{
+      const b=e.target.closest("[data-lr]"),x=e.target.closest("[data-lrx]");
+      if(b){a.lr=b.dataset.lr;a.u=Date.now();persist();showLift(host,a)}
+      else if(x){delete a.lr;a.u=Date.now();persist();showLift(host,a)}
+    };
+    const q=host.querySelector("#lr_q");
+    const find=()=>{
+      const t=lrNorm(q.value),box=host.querySelector("#lr_res");
+      const hits=idx.map(r=>({r,d:lrDist(a,r),ok:lrNorm([r.n,...(r.al||[]),r.reg].join(" ")).includes(t)})).filter(x=>t&&x.ok).sort((x,y)=>x.d-y.d).slice(0,8);
+      box.innerHTML=hits.length?hits.map(({r,d})=>`<button data-lr="${esc(r.c+"/"+r.id)}" style="display:block;width:100%;text-align:left;margin-bottom:4px">${esc(r.n)} (${esc(r.c.toUpperCase())}${r.reg?", "+esc(r.reg):""})${d<1e8?` · ${Math.round(d)} km entfernt`:""}</button>`).join(""):`<span style="color:var(--mute)">Nichts gefunden.</span>`;
+    };
+    if(q){q.addEventListener("input",find);find()}
+  };
+  if(!m){
+    host.innerHTML=`<div class="empty">Für „${esc(a.name)}“ habe ich bei LiftRadar (liftradar.eu) kein passendes Skigebiet gefunden. Nicht jedes Gebiet ist erfasst.${picker()}</div>`;wire();return;
+  }
+  let rep;
+  try{rep=await lrGet(`json/${m.r.c}/${m.r.id}.json`)}catch(e){if(isCur())host.innerHTML=`<div class="err">Der Bericht für ${esc(m.r.n)} konnte nicht geladen werden (${esc(e.message)}).</div>`;return}
+  let det=null;if(rep.details){try{det=await lrGet(rep.details)}catch(e){}}
+  if(!isCur())return;
+  const cnt=o=>o&&o.open!=null?`${o.open}/${o.total}`:"–";
+  const stat=(lab,val,sub)=>`<div style="min-width:120px"><div style="font-size:12px;color:var(--mute)">${lab}</div><div style="font-size:24px;font-weight:700;line-height:1.2">${val}</div>${sub?`<div style="font-size:12px;color:var(--mute)">${sub}</div>`:""}</div>`;
+  const paint=()=>{
+    const sl=rep.slopes||{},sn=rep.snow||{},st=rep.status||"no_report";
+    const byT=Object.entries(rep.lifts_by_type||{}).filter(([,v])=>v&&v.total).map(([k,v])=>`${T_LIFT[k]||k} ${v.open}/${v.total}`).join(" · ");
+    const byD=Object.entries(rep.slopes_by_difficulty||{}).filter(([,v])=>v&&v.total).map(([k,v])=>`<span style="white-space:nowrap"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${C_DIFF[k]||C_DIFF.other};margin-right:4px"></i>${T_DIFF[k]||k} ${v.open}/${v.total}</span>`).join(" &nbsp; ");
+    const km=sl.total_km!=null||sl.open_km!=null?`${sl.open_km!=null?sl.open_km:"–"}${sl.open_km_estimated?" (geschätzt)":""} von ${sl.total_km!=null?sl.total_km:"–"} km`:"";
+    const order={open:0,preparation:1,unknown:2,closed:3};
+    const rows=(arr,kind)=>arr.filter(x=>!lrOnly||x.status==="open").sort((x,y)=>(order[x.status]??9)-(order[y.status]??9)||String(x.name).localeCompare(String(y.name),"de")).map(x=>`<li><span>${kind==="s"?`<i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${C_DIFF[x.difficulty]||C_DIFF.other};margin-right:6px"></i>`:""}${esc(x.name||"(ohne Namen)")} <small>${esc(kind==="s"?(T_DIFF[x.difficulty]||""):(T_LIFT[x.type]||""))}${x.length_m?" · "+Math.round(x.length_m)+" m":""}</small></span><b class="st-${esc(x.status)}">${esc(T_ST[x.status]||x.status||"")}</b></li>`).join("");
+    const lifts=det&&det.lifts,slopes=det&&det.slopes;
+    const list=(title,arr,kind)=>arr?`<h4 style="margin:14px 0 4px">${title} <small style="color:var(--mute);font-weight:400">${arr.filter(x=>x.status==="open").length} von ${arr.length} offen</small></h4><ul class="lr">${rows(arr,kind)||`<li><small>Keine Einträge.</small></li>`}</ul>`:"";
+    const srcs=((rep.source_details&&rep.source_details.conditions)||[]).filter(x=>x.url&&x.attribution_required!==false);
+    const when=rep.lifts_updated_at||rep.fetched_at;
+    host.innerHTML=`<div class="now" style="display:block">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px"><span class="badge" style="background:${C_RES[st]};color:#fff">${T_RES[st]||st}</span><b>${esc(rep.name||m.r.n)}</b><span style="color:var(--mute)">${esc(rep.region||"")}${m.manual?"":" · automatisch zugeordnet"}</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px 28px">
+        ${stat("Lifte offen",cnt(rep.lifts))}${stat("Pisten offen",cnt(sl.open!=null?sl:rep),"")}${km?stat("Pistenkilometer",km.split(" von ")[0]+" km",km.includes(" von ")?"von "+km.split(" von ")[1]:""):""}
+        ${sn.mountain_cm!=null||sn.valley_cm!=null?stat("Schnee",`${sn.mountain_cm!=null?sn.mountain_cm:"–"} cm`,`Tal ${sn.valley_cm!=null?sn.valley_cm:"–"} cm${sn.fresh_cm!=null?" · neu "+sn.fresh_cm+" cm":""}`):""}
+        ${rep.avalanche&&rep.avalanche.danger_level?stat("Lawinenwarnstufe",rep.avalanche.danger_level+" von 5",esc(rep.avalanche.danger||"")):""}
+      </div>
+      ${byT?`<p style="margin:12px 0 0;font-size:13px;color:var(--mute)">Lifte nach Art: ${byT}</p>`:""}
+      ${byD?`<p style="margin:6px 0 0;font-size:13px;color:var(--mute)">Pisten nach Schwierigkeit: ${byD}</p>`:""}
+      <p style="margin:10px 0 0;font-size:12px;color:var(--mute)">${when?`Stand des Berichts: ${lrTime(when)}.`:""}${rep.status_from?` Der letzte Abruf schlug fehl, die Werte stammen von ${lrTime(rep.status_from)}.`:""}${rep.website?` <a class="link" href="${esc(lrSafe(rep.website))}" target="_blank" rel="noopener">Webseite des Skigebiets</a>`:""}</p>
+    </div>
+    ${lifts||slopes?`<label style="font-size:14px"><input type="checkbox" id="lr_only" ${lrOnly?"checked":""}> Nur geöffnete anzeigen</label>${list("Lifte",lifts,"l")}${list("Pisten",slopes,"s")}`:`<p style="color:var(--mute);font-size:13px">Das Skigebiet veröffentlicht keine einzelnen Lifte und Pisten. Oben siehst du die Zahlen nach Art und Schwierigkeit.</p>`}
+    <p style="font-size:12px;color:var(--mute);margin-top:14px">Daten: <a class="link" href="https://liftradar.eu" target="_blank" rel="noopener">LiftRadar (liftradar.eu)</a>, CC BY 4.0. Quelle: ${srcs.length?srcs.map(x=>`<a class="link" href="${esc(lrSafe(x.url))}" target="_blank" rel="noopener">${esc(lrHost(x.url))}</a>`).join(", "):"Berichte der Skigebiete"}.${det&&det.lifts_from_map?" Lifte teils aus OpenStreetMap (ODbL).":""} Keine offizielle Quelle, Angaben können verspätet oder falsch sein. Bitte vor der Fahrt auf der Seite des Skigebiets prüfen.</p>
+    ${picker()}`;
+    host.onchange=e=>{if(e.target.id==="lr_only"){lrOnly=e.target.checked;paint()}};
+    wire();
+  };
+  paint();
+}
+
 /* Mobile Menüs und Design */
-const mq=window.matchMedia("(max-width:760px)"),asideEl=document.querySelector("aside"),hdr=document.querySelector("header");
-function updToggle(){const c=asideEl.classList.contains("collapsed");$("#list-toggle").textContent=mq.matches?`Skigebiete: ${cur?cur.name:"Auswahl"} ${c?"▾":"▴"}`:(c?"› Skigebiete":"‹ Liste einklappen");$("#list-toggle").setAttribute("aria-expanded",String(!c));document.querySelector("main").classList.toggle("sbc",!mq.matches&&c)}
-function collapseList(){if(mq.matches){asideEl.classList.add("collapsed");updToggle()}}
+const mq=window.matchMedia("(max-width:760px)"),asideEl=document.querySelector("aside"),hdr=document.querySelector("header"),tabbar=$("#tabbar"),scrim=$("#scrim");
+function updToggle_old(){const c=asideEl.classList.contains("collapsed");$("#list-toggle").textContent=mq.matches?`Skigebiete: ${cur?cur.name:"Auswahl"} ${c?"▾":"▴"}`:(c?"› Skigebiete":"‹ Liste einklappen");$("#list-toggle").setAttribute("aria-expanded",String(!c));document.querySelector("main").classList.toggle("sbc",!mq.matches&&c)}
+function updToggle(){
+  const c=asideEl.classList.contains("collapsed"),sheet=asideEl.classList.contains("sheet");
+  $("#list-toggle").textContent=mq.matches?"Skigebiet wählen   ✕ Schließen":(c?"› Skigebiete":"‹ Liste einklappen");
+  $("#list-toggle").setAttribute("aria-expanded",String(mq.matches?sheet:!c));
+  document.querySelector("main").classList.toggle("sbc",!mq.matches&&c);
+  updTab();
+}
+function collapseList(){if(mq.matches){asideEl.classList.remove("sheet");updToggle()}}
 $("#list-toggle").onclick=()=>{
+  if(mq.matches){asideEl.classList.remove("sheet");updToggle();return}
   asideEl.classList.toggle("collapsed");
-  if(!mq.matches){try{localStorage.setItem("skiview-sb",asideEl.classList.contains("collapsed")?"1":"0")}catch(e){}}
+  try{localStorage.setItem("skiview-sb",asideEl.classList.contains("collapsed")?"1":"0")}catch(e){}
   updToggle();
 };
-function initSide(){let c=mq.matches;if(!mq.matches){try{c=localStorage.getItem("skiview-sb")==="1"}catch(e){}}asideEl.classList.toggle("collapsed",c);updToggle()}
+function initSide(){
+  let c=false;
+  if(mq.matches){asideEl.classList.remove("collapsed")}
+  else{asideEl.classList.remove("sheet");menuState(false);try{c=localStorage.getItem("skiview-sb")==="1"}catch(e){}asideEl.classList.toggle("collapsed",c)}
+  updToggle();
+}
 initSide();mq.addEventListener("change",initSide);
-function menuState(o){hdr.classList.toggle("open",o);$("#menu-btn").setAttribute("aria-expanded",String(o));$("#menu-btn").textContent=o?"✕ Menü":"☰ Menü"}
+function menuState(o){hdr.classList.toggle("open",o);$("#menu-btn").setAttribute("aria-expanded",String(o));$("#menu-btn").textContent=o?"✕ Menü":"☰ Menü";updTab()}
+function updTab(){
+  const sheet=asideEl.classList.contains("sheet"),more=hdr.classList.contains("open");
+  const m={fav:!cur&&!special&&!sheet&&!more,list:sheet||(!!cur&&!more),map:special==="map"&&!sheet&&!more,rank:special==="rank"&&!sheet&&!more,more};
+  tabbar.querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",String(!!m[b.dataset.k])));
+  scrim.hidden=!(sheet||more);
+}
+function closeSheets(){asideEl.classList.remove("sheet");menuState(false)}
+tabbar.addEventListener("click",e=>{
+  const b=e.target.closest("button[data-k]");if(!b)return;const k=b.dataset.k;
+  if(k==="list"){const o=!asideEl.classList.contains("sheet");menuState(false);asideEl.classList.toggle("sheet",o);updToggle();return}
+  if(k==="more"){const o=!hdr.classList.contains("open");asideEl.classList.remove("sheet");menuState(o);updToggle();return}
+  closeSheets();updToggle();
+  if(k==="fav")showOverview();else if(k==="map")showGlobalMap();else if(k==="rank")showRank();
+});
+scrim.addEventListener("click",()=>{closeSheets();updToggle()});
 $("#menu-btn").onclick=()=>menuState(!hdr.classList.contains("open"));
 $("#hnav").addEventListener("click",e=>{if(e.target.closest("button")&&mq.matches)menuState(false)});
 function setTheme(t){
