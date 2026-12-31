@@ -475,7 +475,7 @@ $("#view").addEventListener("input",e=>{
   fitFrames();
 });
 const playerOn=new Set();
-const camMode=w=>fotoSlug(w)?"foto":(/panomax/i.test(w.provider||"")||/panomax\.com/i.test(w.url||""))?"link":(w.url?(w.frame===false?"link":"frame"):"none");
+const camMode=w=>fotoSlug(w)?"foto":(w.url?(w.frame===false?"link":"frame"):"none");
 const frameAttrs=w=>`data-ar="${esc(w.ar||"16:10")}" data-zoom="${+w.zoom||100}" data-ox="${+w.ox||0}" data-oy="${+w.oy||0}"`;
 const isFrame=w=>typeof camMode==="function"?camMode(w)==="frame":(!fotoSlug(w)&&!!w.url);
 function camMedia(w){
@@ -1274,7 +1274,7 @@ function showMap(){
   $("#body").innerHTML=`<div id="lrsum"></div>
   <div class="mapbar"><span id="plan_st" class="mut" style="margin:0">Karte wird geladen …</span>
     <label>Umkreis <select id="plan_rad">${[2,4,5,6,10,15].map(k=>`<option value="${k*1000}">${k} km</option>`).join("")}</select></label>
-    <span class="legend">Lifte:<i style="background:${ST_COL.open}"></i>offen<i style="background:${ST_COL.closed}"></i>geschlossen<i style="background:${ST_COL.preparation}"></i>in Vorbereitung<i style="background:${ST_COL.unknown}"></i>unbekannt</span></div>
+    <span class="legend">Pisten und Lifte (Ebene oben rechts in der Karte):<i style="background:${ST_COL.open}"></i>offen<i style="background:${ST_COL.closed}"></i>geschlossen<i style="background:${ST_COL.preparation}"></i>in Vorbereitung<i style="background:${ST_COL.unknown}"></i>unbekannt</span></div>
   <div id="plan"></div>
   <div id="gpxbox"></div>
   <div id="lrlist"></div>
@@ -1293,9 +1293,10 @@ async function initPlan(a){
   const osm=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap-Mitwirkende"}).addTo(m);
   const topo=L.tileLayer("https://tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:17,attribution:"© OpenStreetMap-Mitwirkende, SRTM | © OpenTopoMap (CC-BY-SA)"});
   const tiles=L.tileLayer("https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png",{maxZoom:18,attribution:"Pisten © OpenSnowMap.org"}).addTo(m);
-  const g={lifts:L.layerGroup().addTo(m),pistes:L.layerGroup(),ride:L.layerGroup().addTo(m),tracks:L.layerGroup().addTo(m),cams:L.layerGroup().addTo(m),cones:L.layerGroup()};
-  L.control.layers({"Straßenkarte":osm,"Topografisch":topo},{"Pisten (OpenSnowMap)":tiles,"Lifte nach Status":g.lifts,"Pisten nach Status":g.pistes,"Gefahrene Pisten (GPX)":g.ride,"GPX-Tracks":g.tracks,"Webcams":g.cams,"Blickfelder der Webcams":g.cones},{collapsed:true}).addTo(m);
-  plan={map:m,g,areaId:a.id,osm:null};
+  m.createPane("ride").style.zIndex=405;m.createPane("status").style.zIndex=410;m.createPane("trk").style.zIndex=420;
+  const g={status:L.layerGroup().addTo(m),ride:L.layerGroup().addTo(m),tracks:L.layerGroup().addTo(m),cams:L.layerGroup().addTo(m),cones:L.layerGroup()};
+  L.control.layers({"Straßenkarte":osm,"Topografisch":topo},{"Pisten und Lifte nach Status":g.status,"Pisten (OpenSnowMap, nach Schwierigkeit)":tiles,"Gefahrene Pisten (GPX)":g.ride,"GPX-Tracks":g.tracks,"Webcams":g.cams,"Blickfelder der Webcams":g.cones},{collapsed:true}).addTo(m);
+  plan={map:m,g,tiles,areaId:a.id,osm:null};
   m.setView([a.lat,a.lon],13);
   L.marker([a.lat,a.lon],{icon:areaIcon()}).addTo(g.cams).bindPopup(`<b>${esc(a.name)}</b><br>Skigebiet${a.elev?", "+esc(a.elev)+" m":""}`);
   (a.webcams||[]).forEach(w=>{
@@ -1313,25 +1314,29 @@ async function planOSM(a){
   try{d=await loadOSM(a,r)}catch(e){if(planAlive(a)){plan.osm=null;st.textContent="OpenStreetMap-Daten nicht erreichbar ("+e.message+"). Die Karte zeigt nur die Pistenebene und die Webcams."}gxRefresh();return}
   if(!planAlive(a))return;
   plan.osm=d;
+  if(d.lifts.length+d.pistes.length>0&&plan.map.hasLayer(plan.tiles))plan.map.removeLayer(plan.tiles);
   st.textContent=`OpenStreetMap: ${d.lifts.length} Lifte und ${d.pistes.length} Pistenabschnitte im Umkreis von ${r/1000} km.`;
   const b=[];d.lifts.concat(d.pistes).forEach(x=>x.pts.forEach(p=>b.push(p)));
   if(b.length)try{plan.map.fitBounds(L.latLngBounds(b),{padding:[20,20],maxZoom:15})}catch(e){}
   planStatus();gxRefresh();
 }
 /* Lifte und Pisten nach Betriebsstatus einfärben */
+const DIFF_DE={novice:"Anfänger",easy:"leicht",intermediate:"mittel",advanced:"schwer",expert:"extrem",freeride:"Freeride"};
+const LIFT_TYPE={chair_lift:"chairlift",gondola:"gondola",cable_car:"cable_car",mixed_lift:"gondola",drag_lift:"drag_lift","t-bar":"drag_lift","j-bar":"drag_lift",platter:"drag_lift",rope_tow:"drag_lift",magic_carpet:"carpet"};
 function planStatus(){
   if(!plan||!plan.osm||!cur||plan.areaId!==cur.id)return;
-  const {g}=plan,det=lrDet&&lrDet.aid===cur.id?lrDet:null;
-  g.lifts.clearLayers();g.pistes.clearLayers();
+  const {g}=plan,det=lrDet&&lrDet.aid===cur.id?lrDet:null,P={pane:"status"};
   const col=s=>ST_COL[s]||ST_COL.unknown;
-  for(const l of plan.osm.lifts){
-    const f=det?lrFind(l.name,det.lifts):null,s=f?f.status:"unknown";
-    L.polyline(l.pts,{color:"#fff",weight:9,opacity:.85,interactive:false}).addTo(g.lifts);
-    L.polyline(l.pts,{color:col(s),weight:5,opacity:1,dashArray:s==="closed"?"6 6":null}).bindTooltip(`${l.name||"Lift ohne Namen"} · ${T_ST[s]||s}${T_LIFT[({chair_lift:"chairlift",gondola:"gondola",cable_car:"cable_car",mixed_lift:"gondola",drag_lift:"drag_lift","t-bar":"drag_lift","j-bar":"drag_lift",platter:"drag_lift",rope_tow:"drag_lift",magic_carpet:"carpet"})[l.type]]?" · "+T_LIFT[({chair_lift:"chairlift",gondola:"gondola",cable_car:"cable_car",mixed_lift:"gondola",drag_lift:"drag_lift","t-bar":"drag_lift","j-bar":"drag_lift",platter:"drag_lift",rope_tow:"drag_lift",magic_carpet:"carpet"})[l.type]]:""}`,{sticky:true}).addTo(g.lifts);
-  }
+  g.status.clearLayers();
   for(const p of plan.osm.pistes){
-    const f=det?lrFind(p.name,det.slopes):null,s=f?f.status:"unknown";
-    L.polyline(p.pts,{color:col(s),weight:3,opacity:.95,dashArray:s==="closed"?"4 6":null}).bindTooltip(`${p.name||p.ref||"Piste ohne Namen"} · ${T_ST[s]||s}`,{sticky:true}).addTo(g.pistes);
+    const f=det?lrFind(p.name||p.ref,det.slopes):null,s=f?f.status:"unknown";
+    L.polyline(p.pts,{...P,color:"#fff",weight:7,opacity:.7,interactive:false}).addTo(g.status);
+    L.polyline(p.pts,{...P,color:col(s),weight:4,opacity:1,dashArray:s==="closed"?"5 6":null}).bindTooltip(`${p.name||p.ref||"Piste ohne Namen"} · Piste${p.diff?" ("+(DIFF_DE[p.diff]||p.diff)+")":""} · ${T_ST[s]||s}`,{sticky:true}).addTo(g.status);
+  }
+  for(const l of plan.osm.lifts){
+    const f=det?lrFind(l.name,det.lifts):null,s=f?f.status:"unknown",ty=T_LIFT[LIFT_TYPE[l.type]];
+    L.polyline(l.pts,{...P,color:"#fff",weight:10,opacity:.9,interactive:false}).addTo(g.status);
+    L.polyline(l.pts,{...P,color:col(s),weight:6,opacity:1,dashArray:s==="closed"?"6 6":null}).bindTooltip(`${l.name||"Lift ohne Namen"} · Lift${ty?" ("+ty+")":""} · ${T_ST[s]||s}`,{sticky:true}).addTo(g.status);
   }
 }
 /* GPX-Bereich unter der Karte */
@@ -1355,7 +1360,7 @@ async function gxRefresh(){
   renderGxUI();
   const act=gxActive(),a=cur;
   plan.g.tracks.clearLayers();plan.g.ride.clearLayers();
-  for(const t of act)L.polyline(t.pts.map(p=>[p[0],p[1]]),{color:t.color,weight:3,opacity:.85}).bindTooltip(t.name,{sticky:true}).addTo(plan.g.tracks);
+  for(const t of act)L.polyline(t.pts.map(p=>[p[0],p[1]]),{pane:"trk",color:t.color,weight:3,opacity:.9}).bindTooltip(t.name,{sticky:true}).addTo(plan.g.tracks);
   const res=$("#gx_res");
   if(!act.length)res.innerHTML="";
   else if(!plan.osm)res.innerHTML=`<p class="mut">Für den Abgleich mit den Pisten werden die Pistendaten von OpenStreetMap gebraucht. Sie sind gerade nicht geladen.</p>`;
@@ -1365,8 +1370,8 @@ async function gxRefresh(){
 function rideResult(act,res){
   const rows=rideMatch(plan.osm.pistes,act).filter(r=>r.len>=80);
   for(const r of rows){
-    const c=r.cov>=.7?"#2e9e5b":r.cov>=.25?"#e69500":"#d6453d";
-    L.polyline(r.p.pts,{color:c,weight:r.cov>=.25?6:4,opacity:.9,dashArray:r.cov<.25?"4 6":null}).bindTooltip(`${r.p.name||r.p.ref||"Piste ohne Namen"} · ${Math.round(r.cov*100)} % befahren`,{sticky:true}).addTo(plan.g.ride);
+    const c=r.cov>=.7?"#2563eb":r.cov>=.25?"#38bdf8":"#c026d3";
+    L.polyline(r.p.pts,{pane:"ride",color:c,weight:14,opacity:.5,lineCap:"butt",dashArray:r.cov<.25?"2 8":null}).bindTooltip(`${r.p.name||r.p.ref||"Piste ohne Namen"} · ${Math.round(r.cov*100)} % befahren`,{sticky:true}).addTo(plan.g.ride);
   }
   const agg=new Map();
   for(const r of rows){
@@ -1384,7 +1389,7 @@ function rideResult(act,res){
   const named=none.filter(e=>!e.unnamed).sort((x,y)=>y.len-x.len),unn=all.filter(e=>e.unnamed);
   res.innerHTML=`<h4 style="margin:14px 0 4px">Abgleich mit den Pisten (OpenStreetMap)</h4>
    <p style="margin:0">${done.length+part.length} von ${all.length} Pisten ganz oder teilweise befahren · ${km(kmDone)} von ${km(kmAll)} km (${kmAll?Math.round(kmDone/kmAll*100):0} %)</p>
-   <p class="mut">Grün = befahren, orange = teilweise, rot gestrichelt = noch nicht gefahren. Eine Schätzung: GPS-Genauigkeit und die Vollständigkeit der OpenStreetMap-Daten spielen mit. Lift-Fahrten werden an der Steigung erkannt und nicht gezählt.</p>
+   <p class="mut">Das breite Farbband unter den Linien zeigt deine Fahrten: blau = befahren, hellblau = teilweise, violett gepunktet = noch nicht gefahren. Die Farbe der Linie selbst ist der Betriebsstatus. Eine Schätzung: GPS-Genauigkeit und die Vollständigkeit der OpenStreetMap-Daten spielen mit. Lift-Fahrten werden an der Steigung erkannt und nicht gezählt.</p>
    <details open><summary style="cursor:pointer;font-weight:600">Noch nicht gefahren (${named.length}${unn.length?` und ${unn.filter(e=>cls(e)==="none").length} ohne Namen`:""})</summary><ul class="lr">${named.map(line).join("")||`<li><small>Alle benannten Pisten wurden befahren.</small></li>`}</ul></details>
    ${part.length?`<details><summary style="cursor:pointer;font-weight:600">Teilweise gefahren (${part.length})</summary><ul class="lr">${part.sort((x,y)=>x.cov-y.cov).map(line).join("")}</ul></details>`:""}
    <details><summary style="cursor:pointer;font-weight:600">Schon gefahren (${done.length})</summary><ul class="lr">${done.sort((x,y)=>String(x.name).localeCompare(String(y.name),"de")).map(line).join("")||`<li><small>Noch keine.</small></li>`}</ul></details>`;
