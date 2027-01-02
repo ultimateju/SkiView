@@ -54,7 +54,7 @@ section{overflow:auto;padding:16px;min-width:0}
 .tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--line);overflow-x:auto}
 .tabs button{white-space:nowrap;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 14px}
 .tabs button[aria-selected=true]{border-bottom-color:var(--mid);font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--camw,420px)),1fr));gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--camw,377px)),1fr));gap:14px}
 .cam{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .cam .shot{display:block;background:#000}
 .cam .frame{position:relative;aspect-ratio:16/10;overflow:hidden;background:#000}
@@ -132,14 +132,53 @@ dialog input{padding:6px 8px;border:1px solid var(--line);border-radius:6px;back
 .mapbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:10px 0 6px;font-size:13px}
 .mapbar select{padding:4px 6px}
 .legend i{display:inline-block;width:18px;height:5px;border-radius:3px;margin:0 4px 1px 10px;vertical-align:middle}
-#plan .cm{height:62vh;min-height:380px}
+#plan .cm{width:100%;height:auto;aspect-ratio:1.618/1;max-height:77vh;min-height:233px}
 .gx-row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .gx-row select{padding:3px 6px;max-width:160px}
 .gx-dot{width:12px;height:12px;border-radius:50%;display:inline-block;vertical-align:middle}
 .hit{border-top:1px solid var(--line);padding:8px 0}
 .chip{display:inline-block;padding:1px 9px;margin:2px 4px 2px 0;border-radius:10px;background:var(--sel);font-size:12px;color:var(--accent);text-decoration:none;border:1px solid var(--line)}
 a.chip:hover{border-color:var(--mid)}
-@media (max-width:760px){#plan .cm{height:56vh;min-height:320px}}
+@media (max-width:760px){#plan .cm{aspect-ratio:1/1.618;max-height:62vh;min-height:233px}}
+
+/* Fibonacci-Raster: Abstände 3, 5, 8, 13, 21, 34, 55 px; Schriftgrößen 13, 21, 34; Proportionen im goldenen Schnitt (1 : 1,618) */
+:root{--s1:3px;--s2:5px;--s3:8px;--s4:13px;--s5:21px;--s6:34px;--s7:55px;--r1:8px;--r2:13px;--phi:1.618}
+p,.mut,.empty,.err,summary{line-height:var(--phi)}
+header{padding:var(--s4) var(--s5);gap:var(--s3) var(--s4)}
+header h1{font-size:34px;gap:var(--s3)}
+header h1 svg{width:34px;height:34px}
+button{border-radius:var(--r1);padding:var(--s2) var(--s4)}
+.hnav{gap:var(--s3)}
+.filters{padding:var(--s3) var(--s4);gap:var(--s3)}
+#list li button,#list-toggle{padding:var(--s4) var(--s5)}
+section{padding:var(--s5)}
+.top{gap:var(--s3) var(--s5);margin-bottom:var(--s4)}
+.top h2{font-size:34px;line-height:1.2}
+.tabs{margin-bottom:var(--s5)}
+.tabs button{padding:var(--s3) var(--s4)}
+.grid{gap:var(--s4)}
+.cam,.now,.day,dialog{border-radius:var(--r2)}
+.cam .capt{padding:var(--s3) var(--s4)}
+.cam p.meta{padding:0 var(--s4) var(--s3)}
+.cam .linkcard{padding:var(--s5) var(--s4)}
+.now{padding:var(--s5);gap:var(--s5);margin-bottom:var(--s4)}
+.day{padding:var(--s4)}
+dialog{padding:var(--s5)}
+.row{gap:var(--s3);margin-top:var(--s4)}
+.mapbar{gap:var(--s3) var(--s4);margin:var(--s4) 0 var(--s3)}
+.badge{padding:var(--s1) var(--s3)}
+th,td{padding:var(--s3) var(--s4)}
+.sheet-box{border-radius:var(--r2) var(--r2) 0 0;padding:var(--s4) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom))}
+@media (min-width:761px){main{grid-template-columns:clamp(233px,23.6vw,377px) 1fr}main.sbc{grid-template-columns:55px 1fr}}
+@media (max-width:760px){
+ header{padding:calc(var(--s3) + env(safe-area-inset-top)) var(--s4) var(--s3)}
+ header h1{font-size:21px}
+ section{padding:var(--s4)}
+ #tabbar{min-height:55px}
+ #tabbar button{font-size:13px;padding:var(--s3) var(--s1) var(--s2)}
+ #tabbar svg{width:21px;height:21px}
+ .top h2{font-size:21px}
+}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -170,6 +209,7 @@ a.chip:hover{border-color:var(--mid)}
       <input id="q" type="search" placeholder="Suchen" aria-label="Skigebiet suchen">
       <select id="land" aria-label="Land filtern"></select>
     </div>
+    <div class="filters" style="padding-top:0"><select id="typ" aria-label="Art filtern"><option value="">Alle Arten</option><option value="ski">Skigebiete</option><option value="langlauf">Langlauf</option><option value="tour">Skitouren</option></select></div>
     <label style="padding:0 12px 8px;display:block;font-size:13px"><input type="checkbox" id="fav"> Nur Favoriten</label>
     <ul id="list"></ul>
   </aside>
@@ -225,12 +265,13 @@ a.chip:hover{border-color:var(--mid)}
   <h3 id="a_h" style="margin-top:0">Skigebiet hinzufügen</h3>
   <div style="display:grid;gap:8px">
     <input id="a_name" placeholder="Name, z. B. Winterberg" aria-label="Name">
+    <select id="a_typ" class="fin" aria-label="Art"><option value="ski">Skigebiet</option><option value="langlauf">Langlaufgebiet</option><option value="tour">Skitouren-Region</option></select>
     <div style="display:flex;gap:8px"><input id="a_land" maxlength="2" placeholder="Land, z. B. DE" aria-label="Land (Kürzel)" style="width:40%"><input id="a_elev" type="number" placeholder="Höhe in m" aria-label="Höhe in Metern"></div>
     <div style="display:flex;gap:8px"><input id="a_lat" placeholder="Breite, z. B. 51.195" aria-label="Breitengrad"><input id="a_lon" placeholder="Länge, z. B. 8.528" aria-label="Längengrad"></div>
     <button type="button" id="a_find">Koordinaten zum Namen suchen</button>
     <button type="button" id="a_pick">Position auf Karte wählen</button>
     <div id="a_res" style="color:var(--mute);font-size:13px"></div>
-    <input id="a_map" placeholder="Pistenplan-URL, optional (sonst OpenSkiMap)" aria-label="Pistenplan-URL">
+    <input id="a_map" placeholder="Interaktiver Pistenplan des Betreibers, z. B. Intermaps (optional)" aria-label="Pistenplan-URL">
   </div>
   <p id="aerr" class="err" hidden></p>
   <div class="row"><button id="a_del" style="margin-right:auto" hidden>Löschen</button><button id="a_cancel">Abbrechen</button><button id="a_save" class="primary">Speichern</button></div>
@@ -324,6 +365,7 @@ const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;retur
 const newId=p=>"n"+p+"_"+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 function normalize(arr){arr.forEach(a=>{a.id=a.id||"a_"+(slug(a.name)||hash(a.name));a.u=a.u||0;a.webcams=a.webcams||[];a.webcams.forEach(w=>{w.id=w.id||a.id+"_"+hash((w.url||"")+w.title);w.u=w.u||0})});return arr}
 const A=(name,land,lat,lon,elev,webcams=[],pistenplan)=>({name,land,lat,lon,elev,webcams,...(pistenplan?{pistenplan}:{})});
+const AL=(...x)=>({...A(...x),typ:"langlauf"}),AT=(...x)=>({...A(...x),typ:"tour"});
 const foto=(title,slug,standort,elev,extra={})=>({title,provider:"foto-webcam.eu",url:"https://www.foto-webcam.eu/webcam/"+slug+"/",standort,...(elev?{elev}:{}),...extra});
 const lnk=(title,provider,url,standort,elev)=>({title,provider,url,frame:false,...(standort?{standort}:{}),...(elev?{elev}:{})});
 const DEFAULTS=[
@@ -361,7 +403,16 @@ const DEFAULTS=[
  A("Zermatt","CH",46.0207,7.7491,2900),
  A("Chamonix","FR",45.9237,6.8694,2000),
  A("Cortina d'Ampezzo","IT",46.5405,12.1357,1900),
- A("Hochkönig","AT",47.4048,12.8993,1800,[foto("Hochkönig Matrashaus","hochkoenig","Matrashaus, Blick über den Königsjodler nach Südwesten",2941,{lat:47.4208,lon:13.0625})])
+ A("Hochkönig","AT",47.4048,12.8993,1800,[foto("Hochkönig Matrashaus","hochkoenig","Matrashaus, Blick über den Königsjodler nach Südwesten",2941,{lat:47.4208,lon:13.0625})]),
+ // Langlauf und Skitouren: Mittelpunkte der Regionen, Näherungswerte (über „Gebiet bearbeiten“ änderbar)
+ AL("Seefeld in Tirol","AT",47.3300,11.1900,1200),
+ AL("Ramsau am Dachstein","AT",47.4150,13.6300,1100),
+ AL("Oberhof","DE",50.7090,10.7230,800),
+ AL("Oberstdorf (Langlauf)","DE",47.4090,10.2790,850),
+ AT("Stubaier Alpen (Skitouren)","AT",47.0800,11.1500,2200),
+ AT("Lechtaler Alpen (Skitouren)","AT",47.2500,10.4000,2000),
+ AT("Allgäuer Alpen (Skitouren)","DE",47.3500,10.3500,1800),
+ AT("Zillertaler Alpen (Skitouren)","AT",47.0500,11.8500,2200)
 ];
 normalize(DEFAULTS);
 const DEFAULT_FAVS=DEFAULTS.slice(0,10).map(a=>a.id);
@@ -426,9 +477,9 @@ function persist(){try{localStorage.setItem(KEY,JSON.stringify(areas))}catch(e){
 
 function renderList(){
   const q=$("#q").value.trim().toLowerCase(), l=$("#land").value;
-  const fo=$("#fav").checked;
-  const rows=areas.filter(a=>(!l||a.land===l)&&(!fo||favs.includes(a.id))&&a.name.toLowerCase().includes(q)).sort((x,y)=>favs.includes(y.id)-favs.includes(x.id)||x.name.localeCompare(y.name,"de"));
-  $("#list").innerHTML=rows.map(a=>`<li><button data-n="${esc(a.id)}" aria-current="${!!cur&&cur.id===a.id}"><span>${favs.includes(a.id)?"★ ":""}${esc(a.name)}</span><small>${esc(a.land)}</small></button></li>`).join("")||`<li class="empty">Kein Skigebiet gefunden.</li>`;
+  const fo=$("#fav").checked,ty=$("#typ").value;
+  const rows=areas.filter(a=>(!l||a.land===l)&&(!ty||(a.typ||"ski")===ty)&&(!fo||favs.includes(a.id))&&a.name.toLowerCase().includes(q)).sort((x,y)=>favs.includes(y.id)-favs.includes(x.id)||x.name.localeCompare(y.name,"de"));
+  $("#list").innerHTML=rows.map(a=>`<li><button data-n="${esc(a.id)}" aria-current="${!!cur&&cur.id===a.id}"><span>${favs.includes(a.id)?"★ ":""}${esc(a.name)}</span><small>${a.typ==="langlauf"?"Langlauf · ":a.typ==="tour"?"Tour · ":""}${esc(a.land)}</small></button></li>`).join("")||`<li class="empty">Nichts gefunden.</li>`;
   updToggle();
 }
 function renderLands(){
@@ -440,7 +491,7 @@ function renderView(){
   const v=$("#view");
   if(!cur){v.innerHTML=`<div class="empty">Wähle links ein Skigebiet aus.</div>`;return}
   v.innerHTML=`<div class="top"><h2>${esc(cur.name)}</h2><button data-star aria-pressed="${favs.includes(cur.id)}">${favs.includes(cur.id)?"★ Favorit":"☆ Merken"}</button>${ro()?"":"<button data-aedit>Gebiet bearbeiten</button>"}<span>${esc(cur.land)}${cur.elev?` · ${esc(cur.elev)} m`:""}</span></div>
-  <div class="tabs" role="tablist">${[["cams","Webcams"],["map","Pistenplan"],["wx","Wetter"]].map(([k,t])=>`<button role="tab" data-t="${k}" aria-selected="${tab===k}">${t}</button>`).join("")}</div>
+  <div class="tabs" role="tablist">${[["cams","Webcams"],["map",cur.typ==="langlauf"?"Loipenplan":cur.typ==="tour"?"Tourenkarte":"Pistenplan"],["wx","Wetter"]].map(([k,t])=>`<button role="tab" data-t="${k}" aria-selected="${tab===k}">${t}</button>`).join("")}</div>
   <div id="body"></div>`;
   ({cams:showCams,map:showMap,wx:showWx})[tab]();
   navSet("g/"+encodeURIComponent(cur.id)+"/"+tab);
@@ -456,7 +507,7 @@ const fotoSlug=w=>{
 };
 const fotoPage=sl=>`https://www.foto-webcam.eu/webcam/${sl}/`;
 const fotoImg=sl=>`https://www.foto-webcam.eu/webcam/${sl}/current/720.jpg`;
-let camw=420;try{camw=+localStorage.getItem("skiview-camw")||420}catch(e){}
+let camw=377;try{camw=+localStorage.getItem("skiview-camw")||377}catch(e){}
 document.documentElement.style.setProperty("--camw",camw+"px");
 function fitFrames(){document.querySelectorAll(".frame").forEach(f=>{
   const i=f.firstElementChild;if(!i)return;
@@ -497,7 +548,7 @@ $("#view").addEventListener("click",e=>{
 });
 function showCams(){
   const c=cur.webcams||[];
-  const links=`<div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:8px"><label>Größe <input type="range" id="camw" min="200" max="900" step="20" value="${camw}" style="width:150px;vertical-align:middle"></label>${ro()?"":`<button class="primary" data-add>Webcam hinzufügen</button>`}</div><details style="margin-bottom:10px"><summary style="cursor:pointer;color:var(--mute)">Webcams suchen</summary><p style="display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 0">${provLinks(cur).map(([t,u])=>`<a class="link" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join("")}</p></details>`;
+  const links=`<div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:8px"><label>Größe <input type="range" id="camw" min="233" max="987" step="1" value="${camw}" style="width:150px;vertical-align:middle"></label>${ro()?"":`<button class="primary" data-add>Webcam hinzufügen</button>`}</div><details style="margin-bottom:10px"><summary style="cursor:pointer;color:var(--mute)">Webcams suchen</summary><p style="display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 0">${provLinks(cur).map(([t,u])=>`<a class="link" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join("")}</p></details>`;
   $("#body").innerHTML=links+(c.length?`<div class="grid">${c.map((w,i)=>{const sl=fotoSlug(w),href=sl?fotoPage(sl):w.url;return `<div class="cam">${camMedia(w)}${camNote(w)}<div class="capt"><span>${w.provider?esc(w.provider)+": ":""}${esc(w.title)}</span><span>${href?`<a href="${esc(href)}" target="_blank" rel="noopener">Im neuen Tab öffnen</a>`:""}${sl?`<button data-player="${esc(w.id)}" title="Hochauflösender Player von foto-webcam.eu">${playerOn.has(w.id)?"Standbild":"Player"}</button>`:""}</span></div><p class="meta"><span>${esc(camMeta(w))||"Standort und Höhe nicht angegeben"}</span>${ro()?"":`<span>${isFrame(w)?`<button data-adj="${i}" title="Seitenverhältnis, Zoom und Ausschnitt einstellen">Anzeige</button> `:""}<button data-edit="${i}">Bearbeiten</button> <button data-del="${i}">Entfernen</button></span>`}</p></div>`}).join("")}</div>
   <p style="color:var(--mute);font-size:13px">Bei foto-webcam.eu wechselt „Player“ zum hochauflösenden Original-Player des Anbieters. Bleibt ein anderes Feld leer, erlaubt der Anbieter keine Einbettung, dann hilft „Im neuen Tab öffnen“. Mit dem Regler „Größe“ stellst du die Anzeige ein.</p>`
   :`<div class="empty">Noch keine Webcam hinterlegt. Über die Suchlinks eine Seite finden und mit „Webcam hinzufügen“ eintragen.</div>`);
@@ -520,12 +571,12 @@ const openLink=a=>`<a href="#" onclick="openArea(${esc(JSON.stringify(a.id))});r
 const mkSvg=(bg,inner)=>`<svg viewBox="0 0 32 32" width="32" height="32"><circle cx="16" cy="16" r="14" fill="${bg}" stroke="#fff" stroke-width="2"/>${inner}</svg>`;
 const mkIcon=html=>L.divIcon({className:"mk",html,iconSize:[32,32],iconAnchor:[16,16],popupAnchor:[0,-14]});
 const camIcon=()=>mkIcon(mkSvg("#3a1772",`<rect x="7" y="11" width="12" height="10" rx="2" fill="#fff"/><circle cx="13" cy="16" r="2.6" fill="#3a1772"/><path d="M20 14.5l5-2.5v8l-5-2.5z" fill="#fff"/>`));
-const areaIcon=()=>mkIcon(mkSvg("#f2cd5d",`<path d="M6 22l7-11 4 6 3-4 6 9z" fill="#3a1772"/>`));
+const areaIcon=typ=>typ==="langlauf"?mkIcon(mkSvg("#2e9e5b",`<path d="M8 22l4-10M14 22l4-10M6 17h11M9 13h11" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`)):typ==="tour"?mkIcon(mkSvg("#2563eb",`<path d="M6 22l7-12 4 6 3-4 6 10z" fill="#fff"/><path d="M13 10V4l5 2-5 2" fill="#f2cd5d"/>`)):mkIcon(mkSvg("#f2cd5d",`<path d="M6 22l7-11 4 6 3-4 6 9z" fill="#3a1772"/>`));
 const camPop=(w,a)=>{const sl=fotoSlug(w);return `<b>${esc(w.title)}</b><br>${w.provider?esc(w.provider)+"<br>":""}${esc(camMeta(w))}${w.lat==null||w.lon==null?"<br><i>Position ungefähr (Gebietszentrum)</i>":""}${sl?`<a href="${fotoPage(sl)}" target="_blank" rel="noopener"><img src="https://www.foto-webcam.eu/webcam/${sl}/current/320.jpg" alt="${esc(w.title)}" style="display:block;width:240px;max-width:100%;margin:6px 0"></a><small>Bildquelle: <a href="${fotoPage(sl)}" target="_blank" rel="noopener">www.foto-webcam.eu</a></small>`:""}${w.url?`<br><a href="${esc(sl?fotoPage(sl):w.url)}" target="_blank" rel="noopener">Webcam öffnen</a>`:""}<br>${openLink(a)}`};
 function plot(m,list){
   const pts=[];
   list.forEach(a=>{
-    L.marker([a.lat,a.lon],{icon:areaIcon()}).addTo(m).bindPopup(`<b>${esc(a.name)}</b><br>Skigebiet${a.elev?", "+esc(a.elev)+" m":""}<br>${(a.webcams||[]).length} Webcam(s)<br>${openLink(a)}`);
+    L.marker([a.lat,a.lon],{icon:areaIcon(a.typ)}).addTo(m).bindPopup(`<b>${esc(a.name)}</b><br>Skigebiet${a.elev?", "+esc(a.elev)+" m":""}<br>${(a.webcams||[]).length} Webcam(s)<br>${openLink(a)}`);
     pts.push([a.lat,a.lon]);
     (a.webcams||[]).forEach(w=>{const pos=typeof w.lat==="number"&&typeof w.lon==="number"?[w.lat,w.lon]:[a.lat,a.lon];L.marker(pos,{icon:camIcon()}).addTo(m).bindPopup(camPop(w,a),{minWidth:250});pts.push(pos)});
   });
@@ -632,6 +683,7 @@ function showOverview(){
 }
 $("#q").addEventListener("input",renderList);
 $("#land").addEventListener("change",renderList);
+$("#typ").addEventListener("change",renderList);
 
 const dlg=$("#dlg");
 $("#edit").onclick=()=>{$("#json").value=JSON.stringify(areas,null,2);$("#jerr").hidden=true;dlg.showModal();};
@@ -651,7 +703,7 @@ let editA=null;
 function openAreaDlg(a){
   if(ro())return;
   editA=a||null;$("#a_h").textContent=a?"Skigebiet bearbeiten":"Skigebiet hinzufügen";
-  $("#a_name").value=a?.name||"";$("#a_land").value=a?.land||"";$("#a_elev").value=a?.elev??"";
+  $("#a_name").value=a?.name||"";$("#a_typ").value=a?.typ||"ski";$("#a_land").value=a?.land||"";$("#a_elev").value=a?.elev??"";
   $("#a_lat").value=a?.lat??"";$("#a_lon").value=a?.lon??"";$("#a_map").value=a?.pistenplan||"";
   $("#a_res").textContent="";$("#aerr").hidden=true;$("#a_del").hidden=!a;adlg.showModal();
 }
@@ -685,6 +737,7 @@ $("#a_save").onclick=()=>{
   if(v("map")&&!/^https?:\/\//.test(v("map")))return err("Die Pistenplan-URL muss mit http:// oder https:// beginnen.");
   const o=editA||{id:newId("a"),webcams:[]};
   Object.assign(o,{name,land:(v("land")||"–").toUpperCase(),lat,lon,u:Date.now()});
+  if(v("typ")&&v("typ")!=="ski")o.typ=v("typ");else delete o.typ;
   if(v("elev"))o.elev=Number(v("elev"));else delete o.elev;
   if(v("map"))o.pistenplan=v("map");else delete o.pistenplan;
   if(!editA)areas.push(o);
@@ -1203,10 +1256,10 @@ function ascFlags(pts){
   }
   return fl;
 }
-function trackIndex(list){
+function trackIndex(list,skipAsc){
   const cell=0.0005,grid=new Map();
   for(const t of list){
-    const pts=t.pts,fl=ascFlags(pts);
+    const pts=t.pts,fl=skipAsc?[]:ascFlags(pts);
     for(let i=0;i<pts.length-1;i++){
       if(fl[i])continue;
       const a=pts[i],b=pts[i+1];if(hav(a,b)>150)continue;
@@ -1230,16 +1283,17 @@ function nearTrack(ix,p,maxM){
 }
 function sampleWay(pts,step=20){const out=[];let carry=0;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],d=hav(a,b);let s=carry;while(s<=d){const f=d?s/d:0;out.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]);s+=step}carry=s-d}return out}
 const lenWay=pts=>{let d=0;for(let i=1;i<pts.length;i++)d+=hav(pts[i-1],pts[i]);return d};
-function rideMatch(pistes,list){
-  const ix=trackIndex(list);
+function rideMatch(pistes,list,skipAsc){
+  const ix=trackIndex(list,skipAsc);
   return pistes.map(p=>{const sm=sampleWay(p.pts),len=lenWay(p.pts);let hit=0;for(const s of sm)if(nearTrack(ix,s,30))hit++;return {p,len,cov:sm.length?hit/sm.length:0}});
 }
 
 /* OpenStreetMap-Daten (Overpass) */
 async function loadOSM(a,radius){
-  const key=`osm:${a.id}:${radius}:${a.lat.toFixed(3)},${a.lon.toFixed(3)}`;
+  const key=`osm:${a.id}:${a.typ||"ski"}:${radius}:${a.lat.toFixed(3)},${a.lon.toFixed(3)}`;
   const c=await idb.get(key);if(c&&Date.now()-c.t<7*864e5)return c.d;
-  const q=`[out:json][timeout:40];(way["aerialway"~"^(gondola|cable_car|chair_lift|mixed_lift|drag_lift|t-bar|j-bar|platter|magic_carpet|rope_tow)$"](around:${radius},${a.lat},${a.lon});way["piste:type"="downhill"](around:${radius},${a.lat},${a.lon}););out tags geom;`;
+  const typ=a.typ||"ski",ar=`(around:${radius},${a.lat},${a.lon})`;
+  const q=`[out:json][timeout:40];(`+(typ==="ski"?`way["aerialway"~"^(gondola|cable_car|chair_lift|mixed_lift|drag_lift|t-bar|j-bar|platter|magic_carpet|rope_tow)$"]${ar};way["piste:type"="downhill"]${ar};`:typ==="langlauf"?`way["piste:type"="nordic"]${ar};`:`way["piste:type"="skitour"]${ar};`)+`);out tags geom;`;
   let last=new Error("keine Antwort");
   for(const ep of ["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"]){
     try{
@@ -1266,22 +1320,27 @@ function lrFind(name,list){
 
 /* Karte */
 let plan=null,lrDet=null;
-const planRadius=a=>{let r=0;try{r=+localStorage.getItem("skiview-rad-"+a.id)}catch(e){}return [2000,4000,5000,6000,10000,15000].includes(r)?r:5000};
+const planRadius=a=>{let r=0;try{r=+localStorage.getItem("skiview-rad-"+a.id)}catch(e){}return [2000,4000,5000,6000,10000,15000].includes(r)?r:(a.typ==="tour"?10000:5000)};
 const planAlive=a=>plan&&plan.areaId===a.id&&cur===a&&tab==="map"&&document.body.contains($("#plan"));
 function coneLayer(pos,dir,fov,rng){const r=Math.min(rng,3000),pts=[pos];for(let a=-fov/2;a<=fov/2+.01;a+=fov/12)pts.push(dest(pos,dir+a,r));return L.polygon(pts,{color:"#3a1772",weight:1,fillColor:"#7d80da",fillOpacity:.18,interactive:false})}
+const infoBox=a=>{
+  const n=encodeURIComponent(a.name),g=x=>`https://www.google.com/search?q=${n}+${x}`,ll=a.typ==="langlauf";
+  return `<div class="now" style="display:block"><b>${ll?"Loipen":"Skitouren"}: kein automatischer Betriebsstatus</b><p class="mut">${ll?"Ob und wie gut die Loipen gespurt sind, melden meist die örtlichen Tourismusverbände. Eine offene Datenschnittstelle dafür habe ich nicht gefunden.":"Vor jeder Tour gehört der aktuelle Lawinenlagebericht der zuständigen Warndienste dazu."} Aktuell nachsehen: <a class="link" href="${esc(g(ll?"Loipenbericht+gespurt+aktuell":"Lawinenlagebericht+Skitour+aktuell"))}" target="_blank" rel="noopener">Suche</a></p></div>`;
+};
 function showMap(){
   const a=cur,url=a.pistenplan||`https://www.openskimap.org/#13/${a.lat}/${a.lon}`;
   $("#body").innerHTML=`<div id="lrsum"></div>
   <div class="mapbar"><span id="plan_st" class="mut" style="margin:0">Karte wird geladen …</span>
     <label>Umkreis <select id="plan_rad">${[2,4,5,6,10,15].map(k=>`<option value="${k*1000}">${k} km</option>`).join("")}</select></label>
-    <span class="legend">Pisten und Lifte (Ebene oben rechts in der Karte):<i style="background:${ST_COL.open}"></i>offen<i style="background:${ST_COL.closed}"></i>geschlossen<i style="background:${ST_COL.preparation}"></i>in Vorbereitung<i style="background:${ST_COL.unknown}"></i>unbekannt</span></div>
+    ${(a.typ||"ski")==="ski"?`<span class="legend">Pisten und Lifte (Ebene oben rechts in der Karte):<i style="background:${ST_COL.open}"></i>offen<i style="background:${ST_COL.closed}"></i>geschlossen<i style="background:${ST_COL.preparation}"></i>in Vorbereitung<i style="background:${ST_COL.unknown}"></i>unbekannt</span>`:""}</div>
   <div id="plan"></div>
   <div id="gpxbox"></div>
   <div id="lrlist"></div>
-  <p><a class="link" href="${esc(url)}" target="_blank" rel="noopener">Pistenplan im neuen Tab öffnen</a>${a.pistenplan?"":` <span class="mut">· Standard: OpenSkiMap. Eigene Pistenplan-URL über „Gebiet bearbeiten“ eintragen.</span>`}</p>`;
+  ${a.pistenplan?`<details style="margin-top:13px"><summary style="cursor:pointer;font-weight:600">Pistenplan des Betreibers mit Live-Status (z. B. Intermaps)</summary><div class="map" style="margin-top:8px"><iframe loading="lazy" src="${esc(a.pistenplan)}" title="Pistenplan des Betreibers"></iframe></div><p class="mut">Bleibt das Feld leer, erlaubt die Seite keine Einbettung. Dann den Link unten nutzen.</p></details>`:""}
+  <p><a class="link" href="${esc(url)}" target="_blank" rel="noopener">${a.pistenplan?"Pistenplan des Betreibers":"Pistenplan (OpenSkiMap)"} im neuen Tab öffnen</a>${a.pistenplan?"":` <span class="mut">· Den interaktiven Pistenplan des Betreibers (z. B. Intermaps) trägst du über „Gebiet bearbeiten“ ein.</span>`}</p>`;
   $("#plan_rad").value=String(planRadius(a));
   $("#plan_rad").onchange=e=>{try{localStorage.setItem("skiview-rad-"+a.id,e.target.value)}catch(x){}planOSM(a)};
-  showLift($("#lrsum"),a,$("#lrlist"));
+  if((a.typ||"ski")==="ski")showLift($("#lrsum"),a,$("#lrlist"));else $("#lrsum").innerHTML=infoBox(a);
   initPlan(a);
 }
 async function initPlan(a){
@@ -1296,9 +1355,10 @@ async function initPlan(a){
   m.createPane("ride").style.zIndex=405;m.createPane("status").style.zIndex=410;m.createPane("trk").style.zIndex=420;
   const g={status:L.layerGroup().addTo(m),ride:L.layerGroup().addTo(m),tracks:L.layerGroup().addTo(m),cams:L.layerGroup().addTo(m),cones:L.layerGroup()};
   L.control.layers({"Straßenkarte":osm,"Topografisch":topo},{"Pisten und Lifte nach Status":g.status,"Pisten (OpenSnowMap, nach Schwierigkeit)":tiles,"Gefahrene Pisten (GPX)":g.ride,"GPX-Tracks":g.tracks,"Webcams":g.cams,"Blickfelder der Webcams":g.cones},{collapsed:true}).addTo(m);
-  plan={map:m,g,tiles,areaId:a.id,osm:null};
+  plan={map:m,g,tiles,areaId:a.id,osm:null,bands:{s:[],r:[]}};
+  m.on("zoomend",restyleBands);
   m.setView([a.lat,a.lon],13);
-  L.marker([a.lat,a.lon],{icon:areaIcon()}).addTo(g.cams).bindPopup(`<b>${esc(a.name)}</b><br>Skigebiet${a.elev?", "+esc(a.elev)+" m":""}`);
+  L.marker([a.lat,a.lon],{icon:areaIcon(a.typ)}).addTo(g.cams).bindPopup(`<b>${esc(a.name)}</b><br>Skigebiet${a.elev?", "+esc(a.elev)+" m":""}`);
   (a.webcams||[]).forEach(w=>{
     const pos=camPos(w)||[a.lat,a.lon];
     L.marker(pos,{icon:camIcon()}).addTo(g.cams).bindPopup(camPop(w,a),{minWidth:250});
@@ -1314,24 +1374,33 @@ async function planOSM(a){
   try{d=await loadOSM(a,r)}catch(e){if(planAlive(a)){plan.osm=null;st.textContent="OpenStreetMap-Daten nicht erreichbar ("+e.message+"). Die Karte zeigt nur die Pistenebene und die Webcams."}gxRefresh();return}
   if(!planAlive(a))return;
   plan.osm=d;
-  if(d.lifts.length+d.pistes.length>0&&plan.map.hasLayer(plan.tiles))plan.map.removeLayer(plan.tiles);
-  st.textContent=`OpenStreetMap: ${d.lifts.length} Lifte und ${d.pistes.length} Pistenabschnitte im Umkreis von ${r/1000} km.`;
+  if((a.typ||"ski")==="ski"&&d.lifts.length+d.pistes.length>0&&plan.map.hasLayer(plan.tiles))plan.map.removeLayer(plan.tiles);
+  st.textContent=`OpenStreetMap: ${(a.typ||"ski")==="ski"?`${d.lifts.length} Lifte und ${d.pistes.length} Pistenabschnitte`:`${d.pistes.length} ${a.typ==="langlauf"?"Loipenabschnitte":"Routenabschnitte"}`} im Umkreis von ${r/1000} km.`;
   const b=[];d.lifts.concat(d.pistes).forEach(x=>x.pts.forEach(p=>b.push(p)));
   if(b.length)try{plan.map.fitBounds(L.latLngBounds(b),{padding:[20,20],maxZoom:15})}catch(e){}
   planStatus();gxRefresh();
 }
 /* Lifte und Pisten nach Betriebsstatus einfärben */
+const mPerPx=(lat,z)=>156543.03392*Math.cos(toRad(lat))/Math.pow(2,z);
+const bandPx=(m,lat,z)=>Math.max(4,Math.min(80,m/mPerPx(lat,z)));
+function restyleBands(){
+  if(!plan||!plan.bands)return;
+  const z=plan.map.getZoom(),lat=plan.map.getCenter().lat;
+  [...plan.bands.s,...plan.bands.r].forEach(b=>b.l.setStyle({weight:bandPx(b.m,lat,z)}));
+}
 const DIFF_DE={novice:"Anfänger",easy:"leicht",intermediate:"mittel",advanced:"schwer",expert:"extrem",freeride:"Freeride"};
 const LIFT_TYPE={chair_lift:"chairlift",gondola:"gondola",cable_car:"cable_car",mixed_lift:"gondola",drag_lift:"drag_lift","t-bar":"drag_lift","j-bar":"drag_lift",platter:"drag_lift",rope_tow:"drag_lift",magic_carpet:"carpet"};
 function planStatus(){
-  if(!plan||!plan.osm||!cur||plan.areaId!==cur.id)return;
+  if(!plan||!plan.osm||!cur||plan.areaId!==cur.id||(cur.typ||"ski")!=="ski")return;
   const {g}=plan,det=lrDet&&lrDet.aid===cur.id?lrDet:null,P={pane:"status"};
   const col=s=>ST_COL[s]||ST_COL.unknown;
-  g.status.clearLayers();
+  g.status.clearLayers();plan.bands.s=[];
+  const zz=plan.map.getZoom(),la=plan.map.getCenter().lat;
   for(const p of plan.osm.pistes){
     const f=det?lrFind(p.name||p.ref,det.slopes):null,s=f?f.status:"unknown";
-    L.polyline(p.pts,{...P,color:"#fff",weight:7,opacity:.7,interactive:false}).addTo(g.status);
-    L.polyline(p.pts,{...P,color:col(s),weight:4,opacity:1,dashArray:s==="closed"?"5 6":null}).bindTooltip(`${p.name||p.ref||"Piste ohne Namen"} · Piste${p.diff?" ("+(DIFF_DE[p.diff]||p.diff)+")":""} · ${T_ST[s]||s}`,{sticky:true}).addTo(g.status);
+    const band=L.polyline(p.pts,{...P,color:col(s),weight:bandPx(24,la,zz),opacity:s==="closed"?.4:.55,lineCap:"round",lineJoin:"round"}).bindTooltip(`${p.name||p.ref||"Piste ohne Namen"} · Piste${p.diff?" ("+(DIFF_DE[p.diff]||p.diff)+")":""} · ${T_ST[s]||s}`,{sticky:true}).addTo(g.status);
+    plan.bands.s.push({l:band,m:24});
+    L.polyline(p.pts,{...P,color:col(s),weight:2,opacity:1,dashArray:s==="closed"?"5 6":null,interactive:false}).addTo(g.status);
   }
   for(const l of plan.osm.lifts){
     const f=det?lrFind(l.name,det.lifts):null,s=f?f.status:"unknown",ty=T_LIFT[LIFT_TYPE[l.type]];
@@ -1359,7 +1428,7 @@ async function gxRefresh(){
   if(!plan||!$("#gpxbox"))return;
   renderGxUI();
   const act=gxActive(),a=cur;
-  plan.g.tracks.clearLayers();plan.g.ride.clearLayers();
+  plan.g.tracks.clearLayers();plan.g.ride.clearLayers();plan.bands.r=[];
   for(const t of act)L.polyline(t.pts.map(p=>[p[0],p[1]]),{pane:"trk",color:t.color,weight:3,opacity:.9}).bindTooltip(t.name,{sticky:true}).addTo(plan.g.tracks);
   const res=$("#gx_res");
   if(!act.length)res.innerHTML="";
@@ -1368,10 +1437,13 @@ async function gxRefresh(){
   camHits(act,a);
 }
 function rideResult(act,res){
-  const rows=rideMatch(plan.osm.pistes,act).filter(r=>r.len>=80);
+  const ty=cur.typ||"ski";
+  const W=ty==="langlauf"?{pl:"Loipen",one:"Loipe",done:"gelaufen",doneC:"Schon gelaufen",noneC:"Noch nicht gelaufen",partC:"Teilweise gelaufen",none:"noch nicht gelaufen"}:ty==="tour"?{pl:"Routen",one:"Route",done:"begangen",doneC:"Schon begangen",noneC:"Noch nicht begangen",partC:"Teilweise begangen",none:"noch nicht begangen"}:{pl:"Pisten",one:"Piste",done:"befahren",doneC:"Schon gefahren",noneC:"Noch nicht gefahren",partC:"Teilweise gefahren",none:"noch nicht gefahren"};
+  const rows=rideMatch(plan.osm.pistes,act,ty!=="ski").filter(r=>r.len>=80);
   for(const r of rows){
-    const c=r.cov>=.7?"#2563eb":r.cov>=.25?"#38bdf8":"#c026d3";
-    L.polyline(r.p.pts,{pane:"ride",color:c,weight:14,opacity:.5,lineCap:"butt",dashArray:r.cov<.25?"2 8":null}).bindTooltip(`${r.p.name||r.p.ref||"Piste ohne Namen"} · ${Math.round(r.cov*100)} % befahren`,{sticky:true}).addTo(plan.g.ride);
+    const c=r.cov>=.7?"#2563eb":r.cov>=.25?"#06b6d4":"#e11d8f";
+    const rb=L.polyline(r.p.pts,{pane:"ride",color:c,weight:bandPx(42,plan.map.getCenter().lat,plan.map.getZoom()),opacity:.6,lineCap:"round",lineJoin:"round"}).bindTooltip(`${r.p.name||r.p.ref||W.one+" ohne Namen"} · ${Math.round(r.cov*100)} % ${W.done}`,{sticky:true}).addTo(plan.g.ride);
+    plan.bands.r.push({l:rb,m:42});
   }
   const agg=new Map();
   for(const r of rows){
@@ -1385,14 +1457,14 @@ function rideResult(act,res){
   const km=x=>(x/1000).toFixed(1).replace(".",",");
   const kmDone=all.reduce((s,e)=>s+e.cl,0),kmAll=all.reduce((s,e)=>s+e.len,0);
   const dot=e=>`<i class="gx-dot" style="background:${C_DIFF[e.diff]||C_DIFF.other};margin-right:6px"></i>`;
-  const line=e=>`<li>${dot(e)}${esc(e.name)} <small>${km(e.len)} km${cls(e)==="part"?` · ${Math.round(e.cov*100)} % befahren`:""}</small></li>`;
+  const line=e=>`<li><span>${dot(e)}${esc(e.name)}</span> <small>${km(e.len)} km${cls(e)==="part"?` · ${Math.round(e.cov*100)} % ${W.done}`:""}</small></li>`;
   const named=none.filter(e=>!e.unnamed).sort((x,y)=>y.len-x.len),unn=all.filter(e=>e.unnamed);
-  res.innerHTML=`<h4 style="margin:14px 0 4px">Abgleich mit den Pisten (OpenStreetMap)</h4>
-   <p style="margin:0">${done.length+part.length} von ${all.length} Pisten ganz oder teilweise befahren · ${km(kmDone)} von ${km(kmAll)} km (${kmAll?Math.round(kmDone/kmAll*100):0} %)</p>
-   <p class="mut">Das breite Farbband unter den Linien zeigt deine Fahrten: blau = befahren, hellblau = teilweise, violett gepunktet = noch nicht gefahren. Die Farbe der Linie selbst ist der Betriebsstatus. Eine Schätzung: GPS-Genauigkeit und die Vollständigkeit der OpenStreetMap-Daten spielen mit. Lift-Fahrten werden an der Steigung erkannt und nicht gezählt.</p>
-   <details open><summary style="cursor:pointer;font-weight:600">Noch nicht gefahren (${named.length}${unn.length?` und ${unn.filter(e=>cls(e)==="none").length} ohne Namen`:""})</summary><ul class="lr">${named.map(line).join("")||`<li><small>Alle benannten Pisten wurden befahren.</small></li>`}</ul></details>
-   ${part.length?`<details><summary style="cursor:pointer;font-weight:600">Teilweise gefahren (${part.length})</summary><ul class="lr">${part.sort((x,y)=>x.cov-y.cov).map(line).join("")}</ul></details>`:""}
-   <details><summary style="cursor:pointer;font-weight:600">Schon gefahren (${done.length})</summary><ul class="lr">${done.sort((x,y)=>String(x.name).localeCompare(String(y.name),"de")).map(line).join("")||`<li><small>Noch keine.</small></li>`}</ul></details>`;
+  res.innerHTML=`<h4 style="margin:14px 0 4px">Abgleich mit den ${W.pl} (OpenStreetMap)</h4>
+   <p style="margin:0">${done.length+part.length} von ${all.length} ${W.pl} ganz oder teilweise ${W.done} · ${km(kmDone)} von ${km(kmAll)} km (${kmAll?Math.round(kmDone/kmAll*100):0} %)</p>
+   <p class="mut">Der breite Rahmen um die ${W.pl} zeigt deine Touren: blau = ${W.done}, türkis = teilweise, pink = ${W.none}.${ty==="ski"?" Die Füllung der Piste zeigt den Betriebsstatus.":""} Eine Schätzung: GPS-Genauigkeit und die Vollständigkeit der OpenStreetMap-Daten spielen mit. ${ty==="ski"?"Lift-Fahrten werden an der Steigung erkannt und nicht gezählt.":""}</p>
+   <details open><summary style="cursor:pointer;font-weight:600">${W.noneC} (${named.length}${unn.length?` und ${unn.filter(e=>cls(e)==="none").length} ohne Namen`:""})</summary><ul class="lr">${named.map(line).join("")||`<li><small>Alles Benannte ist geschafft.</small></li>`}</ul></details>
+   ${part.length?`<details><summary style="cursor:pointer;font-weight:600">${W.partC} (${part.length})</summary><ul class="lr">${part.sort((x,y)=>x.cov-y.cov).map(line).join("")}</ul></details>`:""}
+   <details><summary style="cursor:pointer;font-weight:600">${W.doneC} (${done.length})</summary><ul class="lr">${done.sort((x,y)=>String(x.name).localeCompare(String(y.name),"de")).map(line).join("")||`<li><small>Noch keine.</small></li>`}</ul></details>`;
 }
 /* Webcam-Treffer: Wann war der Track im Blickfeld einer Webcam? */
 function camHits(act,a){
